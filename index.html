@@ -1,14 +1,51 @@
 <!doctype html>
 <html lang="de">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#183e42">
-<title>Unter der Fabrikuhr · PyTales</title>
-<link rel="stylesheet" href="styles.css">
-<script src="story.js" defer></script><script src="spiel.js" defer></script>
-</head>
-<body style="--accent:#3f5058;--foil:#e3b486">
-<header><div class="mast"><span class="mark" aria-hidden="true">✣</span> PyTales <span class="division">Geschichtsspiele</span></div><button class="quiet" id="sources">Quellen &amp; Spielwelt</button></header>
-<main id="game"></main>
-<dialog id="panel" aria-labelledby="panelTitle"><button class="quiet close" autofocus>Schließen</button><h2 id="panelTitle"></h2><div id="panelBody"></div></dialog>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f0e5" />
+    <meta
+      name="description"
+      content="Manchester, November 1835. Ein historisches Erzählspiel über zwei Geschwister, zwei Pence und die Frage, wessen Wort im Lohnbuch zählt."
+    />
+    <title>Unter der Fabrikuhr · PyTales</title>
+    <link rel="icon" href="uhr.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="activities.css" />
+    <link rel="stylesheet" href="room.css" />
+    <script type="module" src="spiel.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#game">Zum Spiel</a>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a class="brand" href="./" aria-label="PyTales · Zum Spiel"
+          ><span data-icon="mill" class="brand-mark" aria-hidden="true"></span
+          ><strong>PyTales</strong
+          ><span class="division">Geschichtsspiele</span></a
+        >
+        <nav aria-label="Spielmaterial"
+          ><button id="journal" type="button"
+            ><span data-icon="book"></span>Notizbuch</button
+          ><button id="sources" type="button"
+            ><span data-icon="archive"></span>Quellen</button
+          ></nav
+        >
+      </div>
+    </header>
+    <main id="game" tabindex="-1"></main>
+    <footer
+      ><span>PyTales · Geschichtsspiele</span
+      ><span>Unter der Fabrikuhr</span></footer
+    >
+    <dialog id="panel" aria-labelledby="panelTitle"
+      ><div class="dialog-frame"
+        ><div class="dialog-head"
+          ><h2 id="panelTitle"></h2
+          ><button class="close" aria-label="Schließen" autofocus
+            >×</button
+          ></div
+        ><div id="panelBody"></div></div
+    ></dialog>
+  </body>
+</html>

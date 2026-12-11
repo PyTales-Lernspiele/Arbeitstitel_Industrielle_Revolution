@@ -1,0 +1,302 @@
+.mill-room {
+  --room-ink: #322e29;
+  --room-wash: #f5eedf;
+  --room-rust: #853b26;
+  --room-line: #b7a990;
+  color: var(--room-ink);
+  text-align: left;
+}
+.mill-room [hidden] {
+  display: none !important;
+}
+.mill-room .room-instruction {
+  margin: 0.2rem 0 1rem;
+  line-height: 1.5;
+}
+.room-stage {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 3/2;
+  background: #d3bfa0;
+  border: 1px solid #8e765d;
+  isolation: isolate;
+}
+.room-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0.35rem;
+  border: 1px solid #fff4d34d;
+  pointer-events: none;
+}
+.room-plate {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.room-sight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: #fef5c395;
+  transition: opacity 0.22s;
+  mix-blend-mode: screen;
+}
+.room-stage.show-sight .room-sight {
+  opacity: 1;
+}
+.room-sight[data-station='george'] {
+  clip-path: polygon(27% 50%, 17% 36%, 22% 31%);
+}
+.room-sight[data-station='magazin'] {
+  clip-path: polygon(20% 34%, 24% 56%, 30% 52%);
+}
+.room-sight[data-station='ruth'] {
+  clip-path: polygon(68% 42%, 32% 38%, 34% 50%);
+}
+.room-sight[data-station='tom'] {
+  clip-path: polygon(94% 30%, 87% 24%, 87% 41%);
+}
+.mill-room .room-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.47rem 0.18rem 0.22rem;
+  min-height: 38px;
+  min-width: 38px;
+  width: auto;
+  margin: 0;
+  border: 1px solid #f7eacc;
+  border-radius: 2rem;
+  background: #292b28ee;
+  color: #fff7e2;
+  font:
+    600 clamp(0.7rem, 2.1vw, 0.84rem) / 1.1 system-ui,
+    sans-serif;
+  cursor: pointer;
+  box-shadow: 0 2px 6px #211b1699;
+  text-shadow: none;
+}
+.room-pin-number {
+  width: 1.55rem;
+  height: 1.55rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e8c99e99;
+  border-radius: 50%;
+  font-family: Georgia, serif;
+  font-size: 1rem;
+}
+.mill-room .room-pin:hover,
+.mill-room .room-pin[aria-pressed='true'] {
+  background: var(--room-rust);
+  color: #fff;
+}
+.room-pin[data-station='magazin'] {
+  left: 19%;
+  top: 37%;
+}
+.room-pin[data-station='tom'] {
+  left: 90%;
+  top: 45%;
+}
+.room-pin[data-station='george'] {
+  left: 25%;
+  top: 74%;
+}
+.room-pin[data-station='ruth'] {
+  left: 69%;
+  top: 63%;
+}
+.mill-room button:focus-visible {
+  outline: 3px solid #145b81;
+  outline-offset: 3px;
+}
+.mill-room .room-pin:focus-visible {
+  outline-color: #fff6d8;
+  box-shadow: 0 0 0 6px #274f5b;
+}
+.room-map-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  border-bottom: 1px solid var(--room-line);
+  padding: 0.6rem 0;
+}
+.room-count,
+.mill-room .room-toggle,
+.room-facts dt {
+  font:
+    600 0.78rem/1.35 system-ui,
+    sans-serif;
+}
+.mill-room .room-toggle {
+  border: 0;
+  padding: 0.45rem 0.3rem;
+  margin: 0;
+  background: transparent;
+  color: var(--room-rust);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  min-height: 36px;
+}
+.mill-room .room-toggle:disabled {
+  opacity: 0.7;
+  color: #4b433a;
+  cursor: default;
+}
+.room-info {
+  border-left: 3px solid var(--room-line);
+  margin: 1.1rem 0;
+  padding: 0.15rem 0 0.15rem 0.9rem;
+}
+.room-initial {
+  margin: 0.55rem 0;
+  font-style: italic;
+}
+.mill-room .room-station-name {
+  color: var(--room-ink);
+  font-size: 1.25rem;
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+.mill-room .room-copy {
+  margin: 0 0 0.8rem;
+  line-height: 1.55;
+}
+.room-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 0.8rem;
+}
+.room-facts dt {
+  color: var(--room-rust);
+  margin-top: 0.13rem;
+}
+.room-facts dd {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+.room-quiz {
+  border-top: 1px solid var(--room-line);
+  padding: 1.1rem 0 0;
+}
+.room-answers {
+  display: grid;
+  gap: 0.45rem;
+}
+.mill-room .room-answer {
+  padding: 0.72rem 0.8rem;
+  text-align: left;
+  width: 100%;
+  font: inherit;
+  line-height: 1.45;
+  margin: 0;
+  border: 1px solid var(--room-line);
+  border-radius: 0.2rem;
+  background: var(--room-wash);
+  color: var(--room-ink);
+  cursor: pointer;
+}
+.mill-room .room-answer[aria-pressed='true'] {
+  border-color: var(--room-rust);
+  box-shadow: inset 3px 0 var(--room-rust);
+  background: #f1e2ca;
+}
+.mill-room .room-answer:hover:not(:disabled) {
+  border-color: var(--room-rust);
+}
+.mill-room .room-answer:disabled {
+  color: #5a534a;
+  cursor: default;
+}
+.mill-room .room-feedback {
+  margin: 0.8rem 0;
+  padding: 0.7rem 0.85rem;
+  background: #f3e5d7;
+  color: #542f21;
+  line-height: 1.5;
+}
+.mill-room .room-feedback.recorded {
+  background: #e6ecdc;
+  color: #2f462c;
+}
+.mill-room .room-record {
+  border: 0;
+  border-radius: 0.2rem;
+  padding: 0.78rem 1rem;
+  background: var(--room-rust);
+  color: #fff8eb;
+  font:
+    600 0.93rem/1.35 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+@media (max-width: 500px) {
+  .mill-room .room-pin {
+    min-height: 38px;
+    padding: 0.1rem 0.34rem;
+    gap: 0.18rem;
+    font-size: 0.68rem;
+  }
+  .room-pin-number {
+    width: 1.18rem;
+    height: 1.18rem;
+    font-size: 0.78rem;
+  }
+  .room-facts {
+    grid-template-columns: 1fr;
+    gap: 0.12rem;
+  }
+  .room-facts dd + dt {
+    margin-top: 0.3rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-sight {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room-stage::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    z-index: 1;
+    top: 28%;
+    left: 47%;
+    width: 3px;
+    height: 2px;
+    border-radius: 50%;
+    background: #fff3d4;
+    opacity: 0;
+    box-shadow:
+      0.9rem 1rem #fff5d8,
+      -0.6rem 2rem #f7ebd8,
+      1.8rem -0.4rem #fff8df;
+    animation: room-cotton 3.8s ease-in-out 1;
+  }
+  @keyframes room-cotton {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+    30%,
+    65% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(8px, 16px);
+    }
+  }
+}
