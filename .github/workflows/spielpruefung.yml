@@ -1,0 +1,24 @@
+name: Spielprüfung auf GitHub Pages
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SPIEL_URL: https://pytales-lernspiele.github.io/Arbeitstitel_Industrielle_Revolution/
+      CHROMIUM: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Browserprüfung vorbereiten
+        run: |
+          python3 -m venv "$RUNNER_TEMP/spieltest"
+          "$RUNNER_TEMP/spieltest/bin/pip" install 'playwright>=1.50,<2'
+      - name: Öffentliche Spielwege, Eingabehilfen und Enden prüfen
+        run: '"$RUNNER_TEMP/spieltest/bin/python" tests/test_spiel.py'
