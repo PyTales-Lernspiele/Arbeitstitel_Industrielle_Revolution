@@ -415,7 +415,7 @@ const story = {
       "chapter": 14,
       "place": "Manchester",
       "title": "Der Auftrag aus Liverpool",
-      "art": 0,
+      "art": 4,
       "text": "Eure Aufzeichnungen unterscheiden inzwischen Arbeitszeit und Stillstand. Nun bleibt die Maschine stehen, weil aus Liverpool keine Baumwolle ankommt. Der Lieferweg reicht weit über Manchester hinaus. Der Brief aus Liverpool meldet eine verspätete Lieferung. Er verweist auch auf eine Lieferkette, die von versklavten Menschen auf amerikanischen Plantagen abhing.",
       "note": "Britische Baumwollindustrie war eng mit Plantagenwirtschaft und Sklaverei in den USA verbunden. Die Abschaffung im britischen Empire beseitigte diese Verflechtung nicht.",
       "choices": [
