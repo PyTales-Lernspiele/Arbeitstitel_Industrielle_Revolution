@@ -11,6 +11,7 @@ const shapes = {
   arrow: '<path d="M5 16h21M18 8l8 8-8 8"/>',
   check: '<path d="m5 17 7 7L27 8"/>',
   back: '<path d="m19 7-9 9 9 9"/>',
+  zoom: '<circle cx="13.5" cy="13.5" r="9"/><path d="M20 20l8 8M9 13.5h9M13.5 9v9"/>',
 };
 export function icon(key) {
   const wrapper = document.createElement('span');

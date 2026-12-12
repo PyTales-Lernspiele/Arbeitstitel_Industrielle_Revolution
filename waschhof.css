@@ -1,0 +1,161 @@
+.yard {
+  max-width: 700px;
+  margin-inline: auto;
+}
+.yard-instruction,
+.yard-observation {
+  font: normal 1.08rem/1.5 var(--serif);
+}
+.yard-stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.2;
+  border: 1px solid #977d5a;
+  margin: 0.8rem 0 0;
+  background: #d3bfa0;
+  user-select: none;
+}
+.yard-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+.yard-rope {
+  position: absolute;
+  top: 32%;
+  width: 100%;
+  height: 1%;
+  min-height: 2px;
+  border-block: 1px solid #514027;
+  background: repeating-linear-gradient(
+    123deg,
+    #bea17a,
+    #ceb58a 2px,
+    #705636 3px
+  );
+  box-shadow: 0 2px 3px #31241596;
+}
+.yard-quilt {
+  position: absolute;
+  top: 32%;
+  width: 57%;
+  height: 66%;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  filter: drop-shadow(4px 3px 4px #25180777);
+}
+.yard-quilt::before,
+.yard-quilt::after {
+  content: '';
+  position: absolute;
+  top: -5%;
+  width: 3%;
+  height: 14%;
+  border: 1px solid #775632;
+  border-radius: 30%;
+  background: linear-gradient(90deg, #9f7141, #e5c28d 42%, #b38153);
+  box-shadow: 2px 2px 3px #58412566;
+}
+.yard-quilt::before {
+  z-index: 1;
+  left: 7%;
+  transform: rotate(7deg);
+}
+.yard-quilt::after {
+  right: 7%;
+  transform: rotate(-6deg);
+}
+.yard-fabric {
+  height: 100%;
+  clip-path: polygon(
+    3% 0,
+    98% 0,
+    99% 34%,
+    98% 67%,
+    100% 97%,
+    94% 99%,
+    89% 98%,
+    78% 100%,
+    61% 99%,
+    51% 100%,
+    37% 98%,
+    23% 99%,
+    11% 98%,
+    0 96%,
+    2% 55%
+  );
+  background:
+    repeating-linear-gradient(89deg, #fff5dd21 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, #61360d14 0 1px, transparent 1px 3px),
+    linear-gradient(
+      180deg,
+      #634f3896 0%,
+      #fff8df55 2%,
+      transparent 6%,
+      transparent 83%,
+      #743e2fb3 83% 84%,
+      transparent 84% 86%,
+      #793d2fb3 86% 89%,
+      transparent 89% 91%,
+      #743e2fb3 91% 92%,
+      transparent 92%
+    ),
+    linear-gradient(
+      94deg,
+      #9e8766,
+      #f8eed5 7%,
+      #b29d7c 10%,
+      #f6e8cd 16%,
+      #ecd7b8 29%,
+      #baa382 39%,
+      #f5ebd2 44%,
+      #eadabd 65%,
+      #ddc6a5 77%,
+      #ae9477 83%,
+      #f7eacf 89%,
+      #af9676 94%,
+      #ecdbba
+    );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yard-quilt:not(.is-moving) {
+    transition: left 0.32s ease-out;
+  }
+}
+.yard-quilt.is-moving {
+  cursor: grabbing;
+}
+.yard-places {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid #977d5a;
+  border-top: 0;
+  background: var(--sheet);
+}
+.yard-places button {
+  min-height: 44px;
+  padding: 0.5rem 0.3rem;
+  font: 600 0.88rem var(--sans);
+}
+.yard-places button + button {
+  border-left: 1px solid #bcae93;
+}
+.yard-places button:hover {
+  background: #eee5d5;
+}
+.yard-places button[aria-pressed='true'] {
+  color: #fff;
+  background: #5e4d35;
+}
+.yard-places button:focus-visible {
+  position: relative;
+  outline-color: #005b87;
+  outline-offset: 1px;
+}
+.yard-observation {
+  border-left: 3px solid #b9a17c;
+  margin-block: 1rem;
+  padding-inline-start: 0.9rem;
+}

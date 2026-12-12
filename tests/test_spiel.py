@@ -88,6 +88,7 @@ class Spieltest(unittest.TestCase):
 
     def room(self):
         expect(self.game.locator(".room-quiz")).to_be_hidden()
+        self.picture("bilder/spinnsaal.webp")
         for station in ["george", "ruth", "tom", "magazin"]:
             pin = self.game.locator(f'button[data-station="{station}"]')
             self.activate(pin)
@@ -109,6 +110,34 @@ class Spieltest(unittest.TestCase):
         self.activate(self.game.locator(f'button[data-to="{destination}"]').nth(choice))
         self.scene(destination)
 
+    def yard(self):
+        record = self.game.locator('[data-yard="record"]')
+        expect(record).to_be_hidden()
+        left = self.game.locator('[data-yard="left"]')
+        if self.keyboard:
+            self.activate(left)
+        else:
+            quilt = self.game.locator(".yard-quilt")
+            quilt.scroll_into_view_if_needed()
+            box = quilt.bounding_box()
+            x = box["x"] + box["width"] / 2
+            y = box["y"] + box["height"] / 2
+            self.page.mouse.move(x, y)
+            self.page.mouse.down()
+            self.page.mouse.move(x - box["width"], y, steps=5)
+            self.page.mouse.up()
+        expect(left).to_have_attribute("aria-pressed", "true")
+        expect(self.game.locator(".yard-observation")).to_contain_text("Backsteinwand")
+        self.page.reload()
+        self.scene("viertel1")
+        expect(left).to_have_attribute("aria-pressed", "true")
+        self.activate(self.game.locator('[data-yard="middle"]'))
+        expect(self.game.locator(".yard-observation")).to_contain_text("schwere Decke")
+        self.activate(self.game.locator('[data-yard="right"]'))
+        expect(self.game.locator(".yard-observation")).to_contain_text("rechts")
+        self.activate(record)
+        expect(self.game.locator(".evidence")).to_contain_text("Adas Leine")
+
     def shopping(self, leave):
         self.press("Einkauf bezahlen")
         expect(self.game.locator(".act-status")).to_contain_text("sechs Pence")
@@ -123,6 +152,12 @@ class Spieltest(unittest.TestCase):
 
     def count_wages(self, name):
         expect(self.game.locator(".act-imprint")).to_contain_text(name)
+        stack = self.game.locator('[data-coin="12"]')
+        self.activate(stack)
+        expect(stack.locator(".act-disc")).to_have_count(1)
+        expect(self.game.locator(".act-balance")).to_contain_text("12 d")
+        self.activate(self.game.locator("[data-clear-coins]"))
+        expect(stack.locator(".act-disc")).to_have_count(0)
         for label in ["Schillinge und Pence umrechnen", "Rechenhilfe aufklappen"]:
             summary = self.game.locator("summary", has_text=label)
             self.activate(summary)
@@ -182,13 +217,26 @@ class Spieltest(unittest.TestCase):
         self.press("Schichtplan prüfen")
         self.go("sam")
 
-    def story_route(self, route, choices):
-        self.go(route + "1")
+    def story_route(self, route, choices, replay=False):
+        if not replay:
+            self.go(route + "1")
         if route == "werk":
             self.room()
+        else:
+            self.yard()
         self.go(route + "2", choices[0])
+        if choices[0] == 0:
+            self.activate(self.game.locator(".witness summary"))
+            expect(self.game.locator(".witness p")).to_be_visible()
+            self.page.reload()
+            expect(self.game.locator(".witness p")).to_be_visible()
         self.go(route + "3", choices[1])
         self.go("plan", choices[2])
+        extra = "Auf den Schlüssel" if route == "werk" else "Für die Uhr"
+        if choices[0] == 0:
+            expect(self.game).to_contain_text(extra)
+        else:
+            expect(self.game).not_to_contain_text(extra)
         self.plan(route)
 
     def test_arbeitsmittel_vor_dem_spiel(self):
@@ -215,6 +263,64 @@ class Spieltest(unittest.TestCase):
     def test_unterschriebener_oelauftrag(self):
         self.through("werk", (0, 0, 0), 0, "nachzahlung", keyboard=True)
 
+    def test_neustart_nur_mit_bestaetigung(self):
+        self.start_browser(width=375)
+        self.game.get_by_role("textbox").fill("Mina")
+        self.press("Geschichte beginnen")
+        self.scene("shop")
+        panel = self.panel("journal")
+        self.press("Neue Geschichte beginnen")
+        expect(self.button("Zurück zum Notizbuch")).to_be_focused()
+        self.press("Zurück zum Notizbuch")
+        expect(panel).to_contain_text("Aufzeichnungen von Mina")
+        self.press("Neue Geschichte beginnen")
+        self.press("Löschen und neu beginnen")
+        self.scene("cover")
+        self.page.reload()
+        self.scene("cover")
+        expect(self.game.get_by_role("textbox")).to_have_value("Ellen")
+
+    def test_alle_entscheidungen(self):
+        """Alle Kombinationen der Erzähloptionen zusätzlich zu den UI-Durchläufen."""
+        self.start_browser()
+        runs = self.page.evaluate("""async () => {
+          const { scenes, endingFor, endings } = await import('./story.js');
+          const { routeScenes } = await import('./routes.js');
+          const chapters = {...scenes, ...routeScenes};
+          const results = [];
+          function play(scene, s, choices, day) {
+            if (scene === 'ende') {
+              const ending = endingFor(s);
+              results.push([s.route, choices, s.flags.discreet, ending, endings[ending].title]);
+              return;
+            }
+            const chapter = chapters[scene];
+            if (day > chapter.day || scene in choices) throw Error(scene);
+            if (chapter.text(s).join('').includes('undefined')) throw Error(scene);
+            if (chapter.message && !chapter.message(s).includes(s.name)) throw Error('Name');
+            chapter.choices(s).forEach((choice, index) => play(choice.to,
+              {...s, route: choice.route || s.route, flags: {...s.flags, ...choice.flags}},
+              {...choices, [scene]: index}, chapter.day));
+          }
+          for (const basket of ['oats','candle'])
+            play('shop', {flags: {basket}, name: 'Moira'}, {basket}, 0);
+          return results;
+        }""")
+        self.assertEqual(len(runs), 128)
+        for route, sequence, discreet, ending, title in runs:
+            with self.subTest(route=route, choices=sequence):
+                self.assertEqual(route, "werk" if sequence["route"] == 0 else "viertel")
+                self.assertEqual(discreet, sequence["werk1" if route == "werk" else "viertel2"] == 0)
+                signed = sequence[route + "3"] == 0
+                if sequence["verhandlung"] == 1:
+                    expected = "heft"
+                elif route == "werk":
+                    expected = "nachzahlung" if signed else "pruefung"
+                else:
+                    expected = "tore" if signed else "offen"
+                self.assertEqual(ending, expected)
+                self.assertTrue(title)
+
     def test_vertraulicher_oelauftrag_mobil(self):
         self.through("werk", (1, 1, 1), 0, "pruefung", width=320)
 
@@ -235,12 +341,31 @@ class Spieltest(unittest.TestCase):
         self.activate(opener)
         panel = self.page.get_by_role("dialog")
         expect(panel).to_be_visible()
+        self.assertTrue(panel.evaluate("el => el.scrollWidth <= el.clientWidth"))
         return panel
 
     def close_panel(self, trigger):
         self.page.keyboard.press("Escape")
         expect(self.page.get_by_role("dialog")).to_have_count(0)
         expect(self.page.locator("#" + trigger)).to_be_focused()
+
+    def picture(self, source):
+        figure = self.game.locator(".picture-open")
+        self.assertGreater(figure.bounding_box()["width"], 200)
+        self.activate(figure)
+        full = self.page.locator(".full-picture")
+        expect(full).to_be_visible()
+        expect(full).to_have_attribute("src", source)
+        ratio = "img => Math.abs(img.width - img.height * img.naturalWidth / img.naturalHeight)"
+        self.assertLess(full.evaluate(ratio), 2)
+        self.press("Details ansehen")
+        window = self.page.locator(".picture-window")
+        expect(window).to_be_focused()
+        self.assertTrue(window.evaluate("el => el.scrollWidth > el.clientWidth"))
+        self.assertLess(full.evaluate(ratio), 2)
+        self.press("Ganzes Bild zeigen")
+        self.page.keyboard.press("Escape")
+        expect(figure).to_be_focused()
 
     def through(self, route, choices, filing, ending, width=1280, keyboard=False):
         self.start_browser(width, keyboard)
@@ -257,17 +382,27 @@ class Spieltest(unittest.TestCase):
         self.activate(self.game.get_by_role("button", name=re.compile("beginnen", re.I)))
         self.scene("shop")
         expect(self.game).to_contain_text(name)
+        self.picture("bilder/szene-14.webp")
+        sources = self.panel("sources")
+        expect(sources.locator(".source-group").first).to_contain_text("Ladentisch")
+        self.close_panel("sources")
         self.shopping("oats" if choices[0] == 0 else "candle")
         self.count_wages(name)
         panel = self.panel("journal")
         expect(panel).to_contain_text("Lohnnotiz von " + name)
         expect(panel).to_contain_text("118 d")
+        self.activate(panel.get_by_role("button", name=re.compile("Schichtplan")))
+        expect(panel).to_contain_text("10.30")
+        self.press("Zum Notizbuch")
+        expect(panel).to_contain_text("Aufzeichnungen von " + name)
         self.close_panel("journal")
         self.story_route(route, choices)
         self.go("verhandlung", choices[1])
         expect(self.game.locator(".sam-letter")).to_contain_text("Für " + name + " –")
         discreet = choices[0 if route == "werk" else 1] == 0
         expect(self.game).to_contain_text("Ich komme mit." if discreet else "Sams Mantel bleibt am Haken.")
+        desk = 17 if discreet else 13
+        expect(self.game.locator(".picture-open img")).to_have_attribute("src", f"bilder/szene-{desk}.webp")
         self.go("ende", filing)
         expect(self.game).to_have_attribute("data-ending", ending)
         self.page.reload()
@@ -276,11 +411,37 @@ class Spieltest(unittest.TestCase):
         afterword = self.game.locator("summary", has_text="Ausblick")
         self.activate(afterword)
         expect(afterword.locator("..")).to_contain_text("1833")
+        check = self.game.locator(".evidence-check")
+        for i, clue in [(0, "Obergrenze"), (2, "Leeds"), (1, "118 Pence")]:
+            self.activate(check.get_by_role("button").nth(i))
+            expect(check.get_by_role("status")).to_contain_text(clue)
         panel = self.panel("sources")
+        expect(panel.locator(".source-group").first).to_contain_text(self.game.locator("h1").inner_text())
+        expect(panel.locator(".source-entry")).to_have_count(11)
         self.assertGreater(panel.get_by_role("link").count(), 1)
         for link in panel.get_by_role("link").all():
             self.assertTrue(link.get_attribute("href").startswith("https://"))
         self.close_panel("sources")
+        if keyboard:
+            self.press("Den Weg durchs Viertel spielen")
+            self.scene("viertel1")
+            notes = self.panel("journal")
+            expect(notes).to_contain_text("Lohnnotiz von " + name)
+            expect(notes).not_to_contain_text("George")
+            self.close_panel("journal")
+            self.story_route("viertel", (1, 1, 1), replay=True)
+            self.go("verhandlung")
+            self.go("ende")
+            self.page.reload()
+            self.scene("ende")
+            expect(self.game).to_have_attribute("data-ending", "offen")
+            expect(self.game.locator(".pay-record")).to_have_count(2)
+            expect(self.game.locator(".pay-total")).to_contain_text(["9 s 11 d", "9 s 10 d"])
+            expect(self.game.locator(".joined-clues")).to_contain_text("10.30–11.00")
+            self.press("Den Weg im Betrieb spielen")
+            self.scene("werk1")
+            expect(self.game.locator(".room-quiz")).to_be_hidden()
+            return
         self.press("Noch einmal spielen")
         self.scene("cover")
 

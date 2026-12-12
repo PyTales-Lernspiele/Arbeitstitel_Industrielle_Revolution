@@ -10,22 +10,18 @@ export const days = [
   'Samstag',
 ];
 
-export const images = [
-  'Am Kanal zwischen den Fabriken',
-  'An der Spinnreihe',
-  'Eine Schulstunde',
-  'Im Arbeiterviertel',
-  'Die Fabrik am Kanal',
-  'Am Maschinenkopf',
-  'Am Pult des Schreibers',
-  'Der Weg durch das Viertel',
-  'Im Schulzimmer',
-  'Am Küchentisch',
-  'Sam und seine Schwester mit der Lohntüte',
-  'Im Spinnsaal',
-  'Die Geschwister im Viertel',
-  'Mit dem Lohnzettel beim Schreiber',
-];
+export const images = {
+  3: 'Zwischen Backsteinhäusern hängt Wäsche vor einem schmalen Durchgang.',
+  4: 'Die Uhr über dem Werkstor zeigt halb elf.',
+  9: 'Zwischen Sam und seiner Schwester liegen am Küchentisch der Wochenzettel und einige Münzen.',
+  10: 'Die Geschwister schauen auf die offene Lohntüte und die Münzen vor ihnen.',
+  12: 'Auf der Türschwelle schauen sich die Geschwister an. In der Gasse brennen schon die Laternen.',
+  13: 'Sams Schwester steht dem Schreiber allein gegenüber. Vor ihm liegt das offene Lohnbuch.',
+  14: 'Ein Laib Brot, ein Maß Hafer und eine kurze Kerze stehen auf dem Ladentisch.',
+  15: 'Nell sieht auf einen blauen Kinderumhang mit grünem Knopf und roter Naht.',
+  16: 'Von ihrer Leine aus sieht Ada die Uhr und den Torbogen.',
+  17: 'Neben seiner Schwester spricht Sam mit dem Schreiber am offenen Lohnbuch.',
+};
 
 const next = (label, to) => [{ label, to }];
 
@@ -34,10 +30,10 @@ export const scenes = {
     day: 0,
     place: 'Der Laden am Kanal',
     title: 'Was auf dem Ladentisch bleibt',
-    image: 10,
+    image: 14,
     text: (s) => [
       'Zu Hause hält Sam den Mund seiner Lohntüte offen. „Eine Stunde fehlt.“ Ich fahre mit dem Finger unter dem letzten Strich entlang. Mein Bruder ist sechzehn. Er kann selbst zählen. Ausgerechnet heute hat er mich darum gebeten.',
-      '„Nach dem Einkauf rechne ich mit dir.“ Für Miete, Kohle und die anderen Ausgaben liegen neun Schilling und vier Pence unter Mutters Tasse. Ich stecke die restlichen sechs Pence ein.',
+      '„Nach dem Einkauf rechne ich mit dir.“ Neun Schilling und vier Pence schiebe ich in den Umschlag für Miete, Kohle und die anderen Ausgaben. Ich stecke die restlichen sechs Pence ein.',
       'Im Laden wickelt Frau Bell einen Laib in Papier. „Hafer und ein Licht wie sonst, ' +
         s.name +
         '?“ Sie hat die Kerze schon abgeschnitten. Hinter mir schließt jemand die Tür.',
@@ -97,6 +93,13 @@ export const scenes = {
       s.route === 'werk'
         ? 'Auf dem Fensterbrett rolle ich meinen Zettel auseinander. Von Georges Regal bis zum Tor kann ich Sam folgen. Hinter dem Tor reißt die Spur ab.'
         : 'Die Pflastersteine auf dem Weg zum Waschhof kenne ich jetzt fast auswendig. Aus dem Innern der Fabrik habe ich nur das Geräusch der Maschinen gehört.',
+      ...(s.flags.followedUp
+        ? [
+            s.route === 'werk'
+              ? 'Über die erste halbe Stunde schreibe ich „Auf George gewartet“. Dann radiere ich es aus. Auf den Schlüssel hat Sam gewartet. George hatte ihm ausdrücklich gesagt, er solle bleiben.'
+              : 'Zuerst schreibe ich für halb elf zwei Namen auf. Dann fällt mir Nells Antwort wieder ein. Sie hat die Zeit von Ada. Für die Uhr habe ich also nur eine Zeugin.',
+          ]
+        : []),
       'Ich zeichne den Donnerstag der vorigen Woche auf, den 12. November. An den Rand schreibe ich, von wem jede Beobachtung stammt. Wo niemand von uns war, lasse ich Platz.',
     ],
     activity: 'plan',
@@ -131,22 +134,37 @@ export const scenes = {
     ],
   },
   verhandlung: {
-    message: (s) =>
-      s.flags.discreet
-        ? 'Für ' +
-          s.name +
-          ' – Warte nach der Glocke auf mich. Ich sage die halbe Stunde selbst an. Lass den Umhang daheim. Dein Sam'
-        : 'Für ' +
-          s.name +
-          ' – Nimm die Rechnung mit, wenn du willst. Was ich dir über den Umhang erzählt habe, bleibt hier bei uns. Sam',
+    message: (s) => {
+      const start = 'Für ' + s.name + ' – ';
+      if (s.flags.discreet) {
+        const reason =
+          s.route === 'werk'
+            ? 'Ruth hat mir das blaue Garn gezeigt. Danke, dass du gewartet hast, bis ihr allein wart.'
+            : 'Nell sagt, du hast ihr den Knopf wiedergegeben. Von der Kleinen weiß draußen keiner.';
+        return (
+          start +
+          reason +
+          ' Warte nach der Glocke auf mich. Ich erzähle selbst, wann ich draußen war. Die Seite mit dem Umhang bleibt zu Hause. Dein Sam'
+        );
+      }
+      const reason =
+        s.route === 'werk'
+          ? 'Heute musste Ruth wieder alle Spulen vorzeigen. Ich will sie am Pult aus dem Spiel lassen.'
+          : 'Einer aus der Gasse hat mich gestern gefragt, ob ich jetzt Wäsche austrage.';
+      return (
+        start +
+        reason +
+        ' Nimm die Rechnung mit, wenn du willst. Was ich dir über den Umhang erzählt habe, bleibt hier bei uns. Sam'
+      );
+    },
     day: 7,
     place: 'Vor dem Lohnpult',
     title: 'Wessen Wort auf dem Blatt steht',
-    image: 13,
+    image: (s) => (s.flags.discreet ? 17 : 13),
     text: (s) => [
       s.flags.discreet
-        ? 'Sam knöpft den Mantel zu. „Du hast gefragt, bevor du jemanden genannt hast. Ich komme mit. Ich sage dem Schreiber selbst, wann ich draußen war. Von Nell erzähle ich ihm nichts.“ Er tritt vor mir an das Pult.'
-        : 'Sams Mantel bleibt am Haken. „Am Tor wurde schon genug über mich geredet. Zeig deine Zahlen, wenn du willst. Meine Geschichte erzähle ich dort heute nicht.“ Ich hatte geglaubt, er würde mitkommen. Seinen Platz in der Schlange kann ich ihm nicht freihalten.',
+        ? '„Ich komme mit.“ Sam zieht seinen Mantel an. Am Pult muss er zweimal ansetzen, bis der Schreiber den Kopf hebt. „Um halb elf bin ich gegangen. Um elf war ich zurück. Davor hatte mich George ins Magazin geschickt.“ Von Nell sagt er kein Wort.'
+        : 'Sams Mantel bleibt am Haken. „Es reden schon genug Leute über mich. Zeig deine Zahlen, wenn du willst. Meine Geschichte erzähle ich dort heute nicht.“ In der Schlange lasse ich aus Gewohnheit Platz neben mir.',
       s.flags.asked
         ? 'Ich habe seine Antwort auf die Innenseite des Umschlags geschrieben, wo nur ich sie lesen kann.'
         : 'In Sams Abschrift ist zwischen den beiden halben Stunden jetzt ein dicker Bleistiftstrich.',
@@ -155,9 +173,9 @@ export const scenes = {
           ? 'George hat den Auftrag mit seinem Zeichen bestätigt. Für die halbe Stunde drinnen steht ein Penny auf dem Spiel.'
           : 'Die Abschrift nennt die ausgegebene Ölkanne. Ohne Georges Zeichen kann der Schreiber darin noch keinen Lohnauftrag erkennen.'
         : s.flags.signed
-          ? 'Adas Zeichen bestätigt den Ausgang und die Rückkehr. Was Sam vor halb elf drinnen verdiente, steht auf einem anderen Blatt.'
+          ? 'Adas Zeichen bestätigt den Ausgang und die Rückkehr. Für die halbe Stunde davor fehlt mir ein Beleg aus der Fabrik.'
           : 'Die beiden Torzeiten stehen in meinem Heft. Ada hat mir erlaubt, von den Zeiten zu sprechen. Ihr Name bleibt bei mir.',
-      'Vor mir klappt das Lohnbuch auf. Der Schreiber hält die Feder über die Zeile vom vergangenen Donnerstag.',
+      'Vor mir klappt das Lohnbuch auf. Der Schreiber hält die Feder über die Zeile vom Donnerstag der vorigen Woche. „Was davon soll ich eintragen?“',
     ],
     choices: (s) => [
       {
@@ -167,11 +185,16 @@ export const scenes = {
             : 'Die beiden Torzeiten vorlegen',
         to: 'ende',
         flags: { filed: true },
+        note:
+          s.route === 'werk'
+            ? 'Ich habe den Ölauftrag für die erste halbe Stunde vorgelegt.'
+            : 'Ich habe dem Schreiber Adas Torzeiten genannt.',
       },
       {
         label: 'Den Zettel vorerst in unserem Heft behalten',
         to: 'ende',
         flags: { filed: false },
+        note: 'Die Abschrift blieb in unserem Heft.',
       },
     ],
   },
@@ -202,6 +225,6 @@ export const endings = {
   },
   heft: {
     title: 'Eine Zeile für uns beide',
-    text: 'Ich falte das Blatt, bevor der Schreiber die Feder aufsetzt. Der alte Eintrag bleibt stehen. Zu Hause ziehe ich zwei Spalten für die kommende Woche. Sam schreibt seine Aufträge diesmal selbst hinein. Wir haben keinen Penny zurückbekommen. Aber ich muss nicht mehr durch fremde Türen gehen, um zu erfahren, was mein Bruder mir sagen wollte.',
+    text: 'Ich falte das Blatt, bevor der Schreiber die Feder aufsetzt. Der alte Eintrag bleibt stehen. Wir bekommen keinen Penny zurück. Auf dem Heimweg überlege ich, wie ich eine neue Seite einteilen könnte. Links, was Sam am Platz macht. Rechts, wohin er geschickt wird.',
   },
 };

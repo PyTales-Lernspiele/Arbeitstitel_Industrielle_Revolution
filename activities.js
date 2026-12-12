@@ -171,11 +171,12 @@ function coins(host, ctx, focusHeading = false) {
     gap ? 'Das leere Feld' : 'Die geöffnete Lohntüte',
     'Lohnnotiz · ' + state.name,
   );
+  sheet.classList.add('act-wages');
   const tally = node('dl', undefined, 'act-account');
   for (const [key, value] of [
     ['Vereinbart', '60 Stunden zu je 2 d'],
     ['Angeschrieben', '59 Stunden'],
-    ['Im Haushaltsumschlag', '9 s 4 d'],
+    ['Haushaltsgeld', '9 s 4 d'],
     ['Zum Einkaufen', '6 d'],
   ]) {
     tally.append(node('dt', key), node('dd', value));
@@ -193,37 +194,61 @@ function coins(host, ctx, focusHeading = false) {
   const counters = [];
   const amount = node('strong');
   const result = statusLine();
+  const clear = control(
+    'Alle zurücknehmen',
+    () => {
+      if (!Object.values(purse.counts).some(Boolean)) return;
+      purse.counts = {};
+      saveSelection();
+    },
+    'act-clear',
+  );
+  clear.dataset.clearCoins = '';
+
+  function saveSelection() {
+    result.textContent = '';
+    updateTotal();
+    ctx.save();
+  }
+
   function updateTotal() {
     let total = 0;
-    for (const [value, counter, minus, plus] of counters) {
-      const count = purse.counts[value] || 0;
+    for (const { coin, stack, counter, minus, plus } of counters) {
+      const count = purse.counts[coin.value] || 0;
+      // Deeper stacks overlap. The counter always shows the exact number.
+      const shown = Math.min(count, 6);
+      while (stack.childElementCount > shown) stack.lastElementChild.remove();
+      while (stack.childElementCount < shown) {
+        stack.append(node('span', coin.stamp, 'act-disc'));
+      }
+      stack.setAttribute(
+        'aria-label',
+        coin.name + ' auslegen · Anzahl ' + count,
+      );
+      stack.setAttribute('aria-disabled', String(count === 120));
       counter.textContent = String(count);
       minus.setAttribute('aria-disabled', String(count === 0));
       plus.setAttribute('aria-disabled', String(count === 120));
-      total += value * count;
+      total += coin.value * count;
     }
+    clear.setAttribute('aria-disabled', String(total === 0));
     amount.textContent = poundsAndPence(total);
     if (total >= 12) amount.textContent += ' (' + total + ' d)';
     return total;
   }
   for (const coin of denominations) {
     const cell = node('div', undefined, 'act-coin-cell');
-    const stamp = node(
-      'span',
-      coin.stamp,
-      'act-disc' + (coin.value === 1 ? ' copper' : ''),
-    );
-    stamp.setAttribute('aria-hidden', 'true');
     const title = node('strong', coin.name);
     const counter = node('span', '0', 'act-counter');
     const alter = (delta) => {
       const next = (purse.counts[coin.value] || 0) + delta;
       if (next < 0 || next > 120) return;
       purse.counts[coin.value] = next;
-      result.textContent = '';
-      updateTotal();
-      ctx.save();
+      saveSelection();
     };
+    const stack = control('', () => alter(1), 'act-stack');
+    stack.dataset.coin = String(coin.value);
+    stack.dataset.stamp = coin.stamp;
     const minus = control('−', () => alter(-1), 'act-step');
     minus.setAttribute('aria-label', coin.name + ' wegnehmen');
     const plus = control('+', () => alter(1), 'act-step');
@@ -231,8 +256,8 @@ function coins(host, ctx, focusHeading = false) {
     plus.dataset.add = String(coin.value);
     const stepper = node('div', undefined, 'act-stepper');
     stepper.append(minus, counter, plus);
-    cell.append(stamp, title, node('small', coin.unit), stepper);
-    counters.push([coin.value, counter, minus, plus]);
+    cell.append(stack, title, node('small', coin.unit), stepper);
+    counters.push({ coin, stack, counter, minus, plus });
     board.append(cell);
   }
   const balance = node('div', undefined, 'act-balance');
@@ -274,11 +299,13 @@ function coins(host, ctx, focusHeading = false) {
     },
     'act-submit',
   );
+  const actions = node('div', undefined, 'act-coin-actions');
+  actions.append(check, clear);
   sheet.append(
     board,
     balance,
     result,
-    check,
+    actions,
     hint(
       'Schillinge und Pence umrechnen',
       '12 Pence (d) ergeben 1 Schilling (s). 20 Schilling ergeben 1 Pfund (£). Ein Sixpence gilt 6 d, eine halbe Krone 2 s 6 d.',
@@ -343,7 +370,7 @@ const shifts = {
       'George hat die Abschrift über den Ölauftrag gezeichnet. Toms Beobachtung behalte ich im Heft.',
     private:
       'Für den Schreiber trägt diese Abschrift keine Unterschrift. Georges und Toms Namen bleiben in meinem Heft.',
-    note: '10.00–10.30 Uhr · Ölauftrag zwischen Werkstatt und Magazin. 10.30 Uhr · Sam ging hinaus; sein Ziel bleibt in dieser Spur offen.',
+    note: '10.00–10.30 Uhr · Ölauftrag zwischen Werkstatt und Magazin. 10.30 Uhr · Sam ging hinaus. Sein Ziel bleibt in dieser Spur offen.',
   },
   viertel: {
     documents: [

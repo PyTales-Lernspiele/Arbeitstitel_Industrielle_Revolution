@@ -4,6 +4,7 @@ const edition =
 
 export const sources = [
   {
+    scenes: ['shop', 'verhandlung', 'ende'],
     title: 'Was kosteten fünf Minuten Verspätung?',
     kind: 'Parlamentarische Untersuchung · Lohnabzug',
     claim:
@@ -16,6 +17,15 @@ export const sources = [
     edition,
   },
   {
+    scenes: [
+      'route',
+      'werk2',
+      'werk3',
+      'viertel2',
+      'viertel3',
+      'sam',
+      'verhandlung',
+    ],
     title: 'Warum zögert eine Zeugin?',
     kind: 'Parlamentarische Untersuchung · Aussage und Risiko',
     claim:
@@ -28,6 +38,7 @@ export const sources = [
     edition,
   },
   {
+    scenes: ['coins', 'werk2'],
     title: 'Ein Stück Stoff, ein Wochenverdienst',
     kind: 'Parlamentarische Untersuchung · Lohnformen',
     claim:
@@ -41,6 +52,7 @@ export const sources = [
     edition,
   },
   {
+    scenes: ['plan', 'ende'],
     title: 'Wer durfte im November 1835 wie lange arbeiten?',
     kind: 'Gesetzestext · Factory Act 1833',
     claim:
@@ -53,6 +65,7 @@ export const sources = [
     edition,
   },
   {
+    scenes: ['ende'],
     title: 'Was geschah bei Verstößen?',
     kind: 'Wirtschafts- und Sozialgeschichte · Durchsetzung',
     claim:
@@ -64,6 +77,7 @@ export const sources = [
       'E. P. Cheyney, An Introduction to the Industrial and Social History of England, § 69, S. 255',
   },
   {
+    scenes: ['viertel1', 'viertel2', 'viertel3'],
     title: 'Die Gassen hinter dem Tor',
     kind: 'Parlamentarische Untersuchung · Manchester',
     claim:
@@ -78,6 +92,7 @@ export const sources = [
     edition,
   },
   {
+    scenes: ['werk1'],
     title: 'Was lässt sich am Maschinenkopf wahrnehmen?',
     kind: 'Technische Forschung · Baumwollspinnerei',
     claim:
@@ -89,6 +104,7 @@ export const sources = [
       'J. Nasmith, Modern Cotton Spinning Machinery, 1890, Kap. I, § 9',
   },
   {
+    scenes: ['werk1'],
     title: 'Den Antrieb während des Laufens reinigen',
     kind: 'Gesetzestext · Factory Act 1844',
     claim:
@@ -101,6 +117,7 @@ export const sources = [
   },
   {
     id: 'outlook',
+    scenes: ['ende'],
     title: 'Wann kamen die zehn Stunden?',
     kind: 'Wirtschafts- und Sozialgeschichte · Rückblick',
     claim:
@@ -112,6 +129,7 @@ export const sources = [
       'E. P. Cheyney, An Introduction to the Industrial and Social History of England, § 69, S. 255–256',
   },
   {
+    scenes: ['coins', 'shop'],
     title: 'Zwölf Pence ergeben einen Schilling',
     kind: 'Historische Rechnungsforschung · Recheneinheiten',
     claim:
@@ -123,6 +141,7 @@ export const sources = [
       'J. Sadler, Analyzing and Visualizing Non-Decimal Currencies, Abstract',
   },
   {
+    scenes: ['coins'],
     title: 'Welche Münzen liegen auf dem Tisch?',
     kind: 'Numismatik · Prägungen von William IV.',
     claim:

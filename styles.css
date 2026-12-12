@@ -286,7 +286,7 @@ main {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 45%;
+  object-position: 50% 60%;
 }
 .cover-art::after {
   content: '';
@@ -527,6 +527,60 @@ footer {
   background: #fcf9f0;
   box-shadow: 2px 3px 0 #d9d1c1;
 }
+.picture-open {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: zoom-in;
+}
+.picture-open > .icon {
+  position: absolute;
+  bottom: 9px;
+  right: 9px;
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border: 1px solid #fff9e887;
+  border-radius: 50%;
+  background: #271f1ad6;
+  color: #fff9e8;
+}
+.picture-open:hover > .icon {
+  background: var(--red);
+}
+.full-picture {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 60dvh;
+  margin: auto;
+}
+.picture-window {
+  overflow: auto;
+  max-height: 60dvh;
+}
+.picture-window.enlarged .full-picture {
+  max-height: none;
+  max-width: none;
+  width: 200%;
+}
+@media (max-width: 720px) {
+  .picture-window.enlarged .room-detail {
+    width: min(475%, 1750px);
+  }
+}
+dialog:has(.full-picture) {
+  width: min(96vw, 1050px);
+  max-width: 96vw;
+}
+dialog:has(.full-picture) .dialog-head {
+  margin-bottom: 0;
+}
+dialog:has(.full-picture) .dialog-frame {
+  padding: clamp(10px, 2vw, 22px);
+}
 .scene-figure img {
   display: block;
   width: 100%;
@@ -625,8 +679,109 @@ footer {
   margin: 10px 0;
   font: 17px/1.55 var(--serif);
 }
+.evidence-check {
+  margin: 20px 0 8px;
+}
+.evidence-check h3 {
+  font: normal 22px/1.3 var(--serif);
+}
+.evidence-check .choice {
+  margin-top: 9px;
+  padding: 11px 14px;
+}
+.evidence-check .choice[aria-pressed='true'] {
+  border-color: var(--red);
+  background: #ede4cf;
+}
+.evidence-check p:not(:empty) {
+  padding: 12px;
+  border-left: 3px solid #977d5a;
+  background: var(--sheet);
+}
+.witness {
+  background: #efe7d7;
+  border-left: 3px solid #b09973;
+  margin-top: 1.4rem;
+  padding: 0 1rem;
+}
+.witness summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 13px 0;
+  gap: 5px 16px;
+  font: normal 18px/1.35 var(--serif);
+}
+.witness summary::after {
+  content: '+';
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-self: center;
+  font: normal 24px var(--sans);
+  color: var(--red);
+}
+.witness[open] summary::after {
+  content: '−';
+}
+.witness p {
+  padding: 0 0 1rem;
+  font: italic 17px/1.5 var(--serif);
+}
+.week-result {
+  margin: 28px 0;
+}
+.week-records {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(232px, 100%), 1fr));
+  gap: 10px;
+}
+.pay-record {
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--sheet);
+}
+.pay-record h3 {
+  font: normal 22px/1.3 var(--serif);
+  letter-spacing: -0.025em;
+}
+.pay-record p {
+  margin-top: 5px;
+  font: 14px/1.45 var(--sans);
+}
+.pay-record .pay-total {
+  margin: 14px 0 0;
+  border-top: 1px dashed #b5a990;
+  padding-top: 8px;
+  color: var(--red);
+  font: 25px/1.3 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.pay-total span {
+  display: block;
+  font: 14px/1.45 var(--sans);
+}
+.joined-clues {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  padding-top: 22px;
+  font: 17px/1.5 var(--serif);
+}
+.joined-clues dt {
+  color: var(--red);
+  font: 600 14px/1.8 var(--sans);
+}
+.joined-clues dd {
+  margin: 0;
+}
+.second-route {
+  margin: 1.5rem 0 1rem;
+  font: 16px/1.5 var(--serif);
+}
 .replay {
-  margin-top: 15px;
+  margin: 10px 0 10px 15px;
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 dialog {
   background: var(--sheet);
@@ -636,6 +791,8 @@ dialog {
   border-top: 4px solid var(--red);
   width: min(760px, calc(100% - 24px));
   max-height: 88dvh;
+  scroll-padding-top: 6rem;
+  overscroll-behavior: contain;
   box-shadow: 0 12px 64px #211d1852;
 }
 dialog::backdrop {
@@ -645,6 +802,11 @@ dialog::backdrop {
   padding: clamp(16px, 3vw, 36px);
 }
 .dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--sheet);
+  padding-top: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -689,14 +851,22 @@ dialog::backdrop {
 .source-entry h3 {
   margin-top: 5px;
 }
+.source-group {
+  margin-top: 1.4rem;
+  padding: 0.7rem 0.8rem;
+  font: 600 14px/1.45 var(--sans);
+  color: #594627;
+  background: #eee5d4;
+}
 .source-entry .source-scope {
   font: 14px/1.5 var(--sans);
   color: var(--muted);
 }
 .source-link {
-  font-size: 10px;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: normal;
   text-underline-offset: 3px;
-  letter-spacing: 0.05em;
 }
 .journal .eyebrow,
 .material-info .eyebrow {
@@ -707,6 +877,10 @@ dialog::backdrop {
 }
 .journal .journal-tools-title {
   margin: 30px 0 12px;
+}
+.new-game {
+  margin-top: 20px;
+  color: var(--red);
 }
 .journal .materials {
   gap: 7px;
@@ -792,6 +966,21 @@ dialog::backdrop {
     gap: 24px;
   }
 }
+@media (min-width: 621px) and (max-width: 750px) {
+  .materials.large {
+    gap: 8px;
+  }
+  .large .material-card {
+    padding: 10px 8px;
+    gap: 8px;
+  }
+  .large .material-card > .icon {
+    display: none;
+  }
+  .cover-art > img {
+    object-position: 58% center;
+  }
+}
 @media (max-width: 620px) {
   .masthead-inner,
   main,
@@ -832,11 +1021,11 @@ dialog::backdrop {
   }
   .cover-art {
     min-height: 0;
-    aspect-ratio: 1.78;
+    aspect-ratio: 1.23;
     order: -1;
   }
   .cover-art > img {
-    object-position: center 42%;
+    object-position: center 63%;
   }
   .plate-label {
     font-size: 7.5px;
@@ -926,34 +1115,43 @@ dialog::backdrop {
     flex-direction: column;
     gap: 18px;
   }
-  .scene-copy,
-  .scene-side {
+  .scene-copy {
     width: 100%;
   }
   .scene-side {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    border-top: 1px solid var(--line);
-    padding-top: 12px;
+    width: 100%;
+    order: -1;
+    padding: 0;
   }
   .scene-figure {
-    width: 105px;
-    flex: none;
-    padding: 3px;
-  }
-  .scene-figure img {
-    height: 65px;
-    object-position: center 38%;
-  }
-  .scene-figure figcaption {
-    font-size: 11px;
+    width: 100%;
     padding: 4px;
   }
+  .picture-open > img {
+    aspect-ratio: 1.32;
+    object-position: center 36%;
+  }
+  [data-scene='viertel3'] .picture-open > img,
+  [data-scene='plan'] .picture-open > img {
+    object-position: center top;
+  }
+  [data-scene='sam'] .picture-open > img,
+  [data-scene='shop'] .picture-open > img {
+    object-position: center 65%;
+  }
+  .scene-figure figcaption {
+    font-size: 14px;
+    padding: 8px 0 4px;
+  }
   .field-notes {
-    width: auto;
-    margin: 0;
-    border: 0;
+    display: none;
+  }
+  .joined-clues {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .joined-clues dd {
+    margin-bottom: 12px;
   }
   .scene-title {
     font-size: 42px;
@@ -1050,25 +1248,32 @@ dialog::backdrop {
 }
 .station-crop {
   width: 100%;
-  aspect-ratio: 1.04;
+  aspect-ratio: 1.08;
   overflow: hidden;
+  position: relative;
 }
 .scene-figure .station-crop img {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  height: auto;
+  width: var(--scale);
+  left: var(--left);
+  top: var(--top);
   max-height: none;
-  object-fit: cover;
-  transform: scale(1.75);
-  transform-origin: var(--origin, center);
 }
 [data-scene='werk1'] .station-crop {
-  --origin: 70% 55%;
+  --scale: 300%;
+  --left: -172%;
+  --top: -74%;
 }
 [data-scene='werk2'] .station-crop {
-  --origin: 21% 74%;
+  --scale: 250%;
+  --left: -13%;
+  --top: -76%;
 }
 [data-scene='werk3'] .station-crop {
-  --origin: 100% 30%;
+  --scale: 525%;
+  --left: -425%;
+  --top: -89%;
 }
 .time-entry i {
   max-width: 70%;

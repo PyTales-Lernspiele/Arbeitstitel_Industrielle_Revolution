@@ -4,7 +4,7 @@ export const routeScenes = {
     day: 2,
     place: 'Spinnsaal',
     title: 'Ruths Platz an der Reihe',
-    image: 11,
+    image: { caption: 'Ruth an der Spinnreihe', focus: [0.8, 0.58] },
     activity: 'room',
     text: (s) => [
       `Ruth legt meine Finger auf das Holz der Maschine. Noch in den Schuhsohlen spüre ich die Stöße. Ich stehe neben ihr und muss von ihren Lippen lesen. „Hier, ${s.name}. Genau hier stand ich am Donnerstag.“`,
@@ -30,10 +30,16 @@ export const routeScenes = {
     day: 3,
     place: 'An der Werkbank',
     title: 'Ein Ring aus Öl',
-    image: 5,
+    image: { caption: 'George am Maschinenkopf', focus: [0.25, 0.69] },
+    question: {
+      label: '„George, wer trägt die Wartezeit?“',
+      reply:
+        '„Wer einen Jungen schickt, muss für ihn geradestehen.“ George legt den Daumen auf den Ölring. „Der Meister wird mich fragen, warum ich ihn habe warten lassen. Sag ihm, ich hatte den Auftrag gegeben.“',
+      note: 'George bestätigt, dass auch das Warten am Magazin zu seinem Auftrag gehörte.',
+    },
     text: (s) => [
       s.flags.discreet
-        ? 'An meiner Schürze hängt ein Stück Garn. Ruth hat es gestern um den Griff von Georges Schublade gebunden, damit ich auch ohne Zuruf die richtige finde. Er löst den Knoten, als ich komme.'
+        ? 'Ein Stück blaues Garn hängt am Griff von Georges Schublade. Ruth hat es gestern darum gebunden, damit ich auch ohne Zuruf die richtige finde. Er löst den Knoten, als ich komme.'
         : 'Gestern am Pult hat Ruth die Hand flach auf das Buch gelegt. „Meinen Satz schreibt Ihr ganz hin.“ Heute muss sie ihre Spulen beim Meister einzeln vorzeigen. Sie nickt zur Werkbank. Mehr wagt sie hier nicht.',
       'George zieht ein Blatt mit einem braunen Ölring aus der Schublade. Neben „Donnerstag, 10 Uhr“ steht „Sam zum Magazin, Öl holen“. Weiter unten lese ich „halb elf, Kanne hier“. Die Rückseite trägt die anderen Bestellungen der Woche. George dreht sie zur Wand.',
       '„Der Magaziner hatte den Schlüssel mit hinuntergenommen. Ich hatte Sam gesagt, er sollte auf ihn warten.“ George wischt sich den Daumen ab. „Halb elf hatte ich mein Öl. Wo der Junge danach war, fragst du jemand anderen.“',
@@ -58,7 +64,7 @@ export const routeScenes = {
     day: 4,
     place: 'Torbogen',
     title: 'Nur bis an die Schwelle',
-    image: 4,
+    image: { caption: 'Tom im Torbogen', focus: [0.95, 0.37] },
     text: (s) => [
       s.flags.copiedOrder
         ? 'Meine Abschrift riecht nach der Werkbank. George hat gestern das Original neben mein Blatt gehalten und jede Ziffer mit der Nagelkante berührt. Dann hat er mir den stumpfen Bleistift geliehen.'
@@ -84,11 +90,13 @@ export const routeScenes = {
   viertel1: {
     day: 2,
     place: 'Gasse am Werkstor',
-    title: 'Zwei Hände für eine Leine',
+    title: 'Eine Decke vor dem Tor',
     image: 3,
+    activity: 'yard',
     text: (s) => [
-      `Ada klemmt sich eine nasse Bettdecke unters Kinn. „${s.name}, wenn du schon dastehst, nimm das andere Ende.“ Als wir die Decke auf die Leine ziehen, verschwindet das Fabriktor. Sobald wir sie wieder herunterziehen, steht es direkt vor mir.`,
-      '„Donnerstag war noch nichts aufgehängt“, sagt Ada. „Da lief dein Sam da drüben herum.“ Von wem sie die Decke hat, frage ich. „Von Nell im Waschhof. Soll sie heute trocken kriegen. Entweder du bringst ihr drüben die fertige, oder du hilfst mir hier beim Aufhängen und sie holt sie selbst.“',
+      `Ada klemmt sich eine nasse Bettdecke unters Kinn. „${s.name}, wenn du schon dastehst, nimm das andere Ende.“ Das Wasser läuft mir in die Ärmel. Als wir die Decke auf die Leine ziehen, verschwindet das Fabriktor.`,
+      '„Letzten Donnerstag war die Leine leer, als dein Sam da drüben vorbeikam.“ Ich stelle mich neben sie. Ada gibt mir zwei Klammern. „Häng sie mal zur Seite. Dann siehst du, was ich gesehen hab.“',
+      'Die trockene Decke im Korb soll zu Nell in den Waschhof. Ich kann sie hinübertragen oder hier mit anpacken, bis Nell kommt.',
     ],
     choices: () => [
       {
@@ -109,7 +117,13 @@ export const routeScenes = {
     day: 3,
     place: 'Waschhof',
     title: 'Der grüne Knopf',
-    image: 3,
+    image: 15,
+    question: {
+      label: '„Nell, woher weißt du noch, wie spät es war?“',
+      reply:
+        '„Die Uhr kann ich von hier nicht sehen.“ Nell deutet auf den Durchgang. „Ada rief mir zu, dass es halb elf war. Bevor es elf schlug, war dein Bruder schon wieder fort.“',
+      note: 'Nell sah Sam im Hof. Die Zeitangabe „halb elf“ hatte sie von Ada.',
+    },
     text: (s) => [
       s.flags.errand === 'decke'
         ? 'Gestern musste ich die Decke quer nehmen, so schmal ist der Durchgang. Heute finde ich den Hof am speckigen Türgriff wieder. Nell hat die Decke über die Lehne gelegt. „Drunter sitzt meine Kleine. Pass auf die Finger auf.“'
@@ -137,7 +151,7 @@ export const routeScenes = {
     day: 4,
     place: 'Gegenüber dem Tor',
     title: 'Die Uhr über der Leine',
-    image: 4,
+    image: 16,
     text: (s) => [
       s.flags.discreet
         ? 'Unter uns bleibt der Platz für einen Satz, den Ada vor anderen heruntergeschluckt hätte. Sie nimmt mich am Ellenbogen genau an die Stelle, an der die Leine an der Mauer hängt.'

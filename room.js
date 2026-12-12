@@ -103,8 +103,8 @@ export function mountRoom(host, ctx) {
   picture.src = new URL('./bilder/spinnsaal.webp', import.meta.url).href;
   picture.alt =
     'Spinnsaal mit Maschinenkopf vorn links und Spinnreihe rechts. Hinter einer Bretterwand links liegt das Magazin. Das Tor liegt hinten rechts.';
-  picture.width = 1200;
-  picture.height = 800;
+  picture.width = 1536;
+  picture.height = 1024;
   const sightLayer = make('div', 'room-sight');
   sightLayer.setAttribute('aria-hidden', 'true');
   stage.append(picture, sightLayer);
